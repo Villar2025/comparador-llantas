@@ -574,7 +574,7 @@ function bind() {
   const nameHelp = document.createElement("p");
   nameHelp.id = "draft-order-name-help";
   nameHelp.className = "muted";
-  nameHelp.textContent = "Puedes escribirlo mientras armas el pedido. Se guardará al pulsar Guardar pedido. Si lo dejas vacío, usaremos el nombre automático.";
+  nameHelp.textContent = "Puedes escribirlo mientras armas el pedido. Se guardará al pulsar Guardar pedido. Si lo dejas vacío, se usara el nombre automático.";
   nameHelp.style.margin = "12px 0 0";
   namePanel.append(nameLabel, nameInput, nameHelp);
   $("#cart").before(namePanel);
