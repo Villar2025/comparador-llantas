@@ -165,6 +165,7 @@ function resetPrivate() {
   rows = [];
   orders = [];
   cart = [];
+  if ($("#draft-order-name")) $("#draft-order-name").value = "";
   preview = null;
   currentUser = null;
   $("#results").replaceChildren();
@@ -557,6 +558,26 @@ function review() {
   $("#import-review").hidden = false;
 }
 function bind() {
+  const namePanel = document.createElement("div");
+  namePanel.className = "panel";
+  const nameLabel = document.createElement("label");
+  nameLabel.htmlFor = "draft-order-name";
+  nameLabel.textContent = "Nombre del pedido (opcional)";
+  nameLabel.style.fontSize = "16px";
+  const nameInput = document.createElement("input");
+  nameInput.id = "draft-order-name";
+  nameInput.type = "text";
+  nameInput.maxLength = 120;
+  nameInput.placeholder = "Ej. Compra de diciembre";
+  nameInput.style.fontSize = "18px";
+  nameInput.setAttribute("aria-describedby", "draft-order-name-help");
+  const nameHelp = document.createElement("p");
+  nameHelp.id = "draft-order-name-help";
+  nameHelp.className = "muted";
+  nameHelp.textContent = "Puedes escribirlo mientras armas el pedido. Se guardará al pulsar Guardar pedido. Si lo dejas vacío, usaremos el nombre automático.";
+  nameHelp.style.margin = "12px 0 0";
+  namePanel.append(nameLabel, nameInput, nameHelp);
+  $("#cart").before(namePanel);
   $("#provider-filter").innerHTML =
     '<option value="">Todos los proveedores</option>' +
     options(PROVIDERS.map((p) => [p.id, p.name]));
@@ -662,6 +683,7 @@ function bind() {
   $("#clear-cart").onclick = () => {
     if (confirm("¿Vaciar el borrador? Los pedidos guardados se conservan.")) {
       cart = [];
+      $("#draft-order-name").value = "";
       renderCart();
     }
   };
@@ -669,9 +691,12 @@ function bind() {
     $("#save-order").disabled = true;
     $("#cart-status").textContent = "Guardando…";
     try {
+      const nombre = $("#draft-order-name").value.trim() || null;
+      if (nombre && Array.from(nombre).length > 120)
+        throw Error("El nombre debe tener como máximo 120 caracteres.");
       const { data, error } = await db
         .from("ordenes_comparador")
-        .insert({ contenido: snapshot() })
+        .insert({ contenido: snapshot(), nombre })
         .select()
         .single();
       if (error) throw error;
@@ -731,6 +756,7 @@ function bind() {
     )
       return;
     const o = orders.find((o) => o.id === id);
+    $("#draft-order-name").value = o.nombre || "";
     cart = o.contenido.flatMap((g) =>
       g.lines.map((x) => ({
         row: structuredClone(x.row),
